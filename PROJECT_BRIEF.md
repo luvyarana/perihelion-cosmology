@@ -49,6 +49,12 @@ Data rules:
 - Never sort, reorder or de-duplicate the rows. Row order must match the covariance matrix.
 - Save the boolean mask and slice the covariance with `C_full[np.ix_(mask, mask)]`.
 
+**Known problem in the official files:** the catalogue and the covariance list some rows that share a redshift in different orders. This affects 62 of our 1,590 rows (80 of all 1,701). It was reported publicly on 17 December 2026 and is still open: [issue 17](https://github.com/PantheonPlusSH0ES/DataRelease/issues/17).
+
+- We keep the released order, because the organisers' target numbers come from it.
+- We checked the effect once, outside the project code. With every row paired correctly, Om = 0.333 ± 0.018 instead of 0.332 ± 0.018, and the best chi2 is 1394.47 instead of 1402.92. The conclusion is the same.
+- The pairing rule: each error in `m_b_corr_err_DIAG`, squared, equals the statistical variance plus the total variance of its row in the covariance. This gives exactly one valid pairing.
+
 ## 4. Physics and formulas
 
 Constants: c = 299792.458 km/s. Radiation is ignored. The universe is assumed spatially flat.
@@ -182,6 +188,7 @@ Pass when:
 4. A 200–250 word synthesis covering:
    - evidence for cosmic acceleration and the matter / dark energy split
    - why the full covariance matters
+   - the row-order mix-up in the official files, and why it does not change the conclusion (section 3)
    - how the code was validated
    - an honest reading of the null result
    - why the correlation between Om and M_script flips from about +0.84 (ΛCDM) to −0.46 (wCDM)
@@ -205,6 +212,7 @@ Pass when:
 | Cannot reshape array of size 2,893,402 | Header line not skipped in the `.cov` file |
 | Covariance slice is 1D, shape (1590,) | Used `C[mask, mask]` instead of `np.ix_` |
 | chi2 around 1800–2470 | Rows reordered or dropped, so they no longer match the covariance |
+| chi2 about 1411 instead of 1418 | Catalogue sorted by `zHD`. The file is already in that order, but sorting it again can swap rows that share a redshift |
 | Om ≈ 0.350 | Only diagonal errors used |
 | Om error ≈ 0.0129 | Missing the factor 0.5 in the log-likelihood |
 | Om error ≈ 0.010 | Fixed M_script instead of marginalising over it |
