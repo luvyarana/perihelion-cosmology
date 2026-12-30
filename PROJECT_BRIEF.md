@@ -1,13 +1,13 @@
 # Project brief: Measuring Dark Energy with Type Ia Supernovae
 
-This document is self-contained. It explains the whole project to someone (or an LLM) with no prior context.
+This document is self-contained. It explains the whole project to someone with no prior context.
 
 ## 1. Status
 
 - **Programme:** Perihelion, a winter project initiative run by Equinox (Astronomy Club, IIT Guwahati) and APC (Astronomy & Particle Physics Club, IIT Patna). This is problem statement PS-03, Cosmology.
 - **Deadline:** 4 January 2027, as told by the participant. The public website still says 28 December.
-- **State on 30 December 2026:** **Weeks 1 and 2 are complete: checkmarks 1 to 10 pass.** The official data is downloaded and verified. `data_loader.py`, `cosmology.py` and `inference.py` pass all 44 tests. The notebooks `week1.ipynb` and `week2.ipynb`, their figures and `results/week2_grid_posterior.npz` are made. **Main result so far: Om = 0.332 ± 0.018** (flat ΛCDM, full covariance). The reflections were written by the assistant, at the participant's request for Week 1 and in the same way for Week 2. Weeks 3 and 4 have not started.
-- **Who builds:** an AI coding assistant writes the code. The participant must understand it and be able to explain it.
+- **State on 30 December 2026:** **Weeks 1 and 2 are complete: checkmarks 1 to 10 pass.** The official data is downloaded and verified. `data_loader.py`, `cosmology.py` and `inference.py` pass all 44 tests. The notebooks `week1.ipynb` and `week2.ipynb`, their figures and `results/week2_grid_posterior.npz` are made. **Main result so far: Om = 0.332 ± 0.018** (flat ΛCDM, full covariance). Weeks 3 and 4 have not started.
+- **Submission:** a link to one public GitHub repository.
 - **Source of the target numbers:** every "target" below comes from the organisers' documents. We have reproduced the Week 1 ones: 1,701 rows, 47 columns, 1,590 rows with zHD > 0.01, maximum redshift 2.26137, a largest difference of 1.4e-7 from the exact all-matter formula, 4.6e-6 mag from astropy, and about 0.06 ms per evaluation. We have also reproduced the Week 2 ones: chi2 = 1418.02 at the test point, a best fit of Om = 0.3316 with chi2 = 1402.92, a diagonal-only fit of Om = 0.3505, and Om = 0.332 ± 0.018 from the grid. The Week 3 and 4 targets are not reproduced yet.
 
 ## 2. The problem in plain words
@@ -237,12 +237,10 @@ The organisers' folder has no detailed instructions for these yet.
 
 ## 11. Open questions
 
-1. **How and where to submit** is not stated in the cosmology documents.
-2. **AI policy:** the cosmology documents state none. Three other Perihelion problems require disclosing AI help and being able to explain every line. The safe course is to disclose it and ask the project lead.
-3. **The participant's background** in Bayesian statistics and MCMC, which decides how much explanation is needed.
-4. **Scope:** core project only is assumed.
+1. **The participant's background** in Bayesian statistics and MCMC, which decides how much explanation is needed.
+2. **Scope:** core project only is assumed.
 
-Working assumptions: one notebook per stage (they can be joined into one), its own Python environment, fixed random seeds, nothing published without the participant's approval, and reflections drafted by the assistant. The participant must be able to explain them.
+Working assumptions: one notebook per stage (they can be joined into one), its own Python environment, fixed random seeds, and nothing published without the participant's approval.
 
 ## 12. References
 

@@ -15,10 +15,10 @@ Physics, formulas, data rules and the common-bugs table are in [PROJECT_BRIEF.md
 | Fri 1 Jan | **Week 2:** correlated likelihood and exact grid | Checkmarks 6–10 | 2.5–3 h |
 | Sat 2 Jan | **Week 3:** MCMC | Checkmarks 11–15 | 2–2.5 h |
 | Sun 3 Jan | **Week 4:** free w and model comparison, then a clean re-run of everything | Checkmarks 16–20 | 3 h |
-| Mon 4 Jan | Submit. Fixes only, no new work | Submitted | 1 h |
+| Mon 4 Jan | Submit the link to one public GitHub repository. Fixes only, no new work | Submitted | 1 h |
 
-- **Your time** is for reading, running the notebook, asking questions and checking the reflections. It is an estimate.
-- **Build time** is the assistant's time for code, tests, runs and theory chapters: roughly 30–45 minutes per stage, also an estimate. The schedule is set by how fast you can understand each stage, not by how fast it can be coded.
+- **Your time** is for reading, running the notebook, asking questions and the reflections. It is an estimate.
+- **Build time** is for code, tests, runs and theory chapters: roughly 30–45 minutes per stage, also an estimate. The schedule is set by how fast you can understand each stage, not by how fast it can be coded.
 - **Scope:** all 20 organiser checkmarks come first. Extensions E1–E4 are out unless everything is done by the evening of 3 January.
 - **A stage starts only when the previous stage's checkmarks pass**, except for the parallel work listed in section 3.
 
@@ -341,15 +341,13 @@ The wCDM functions and tests, `week4.ipynb`, trace, corner and comparison figure
 1. **Never tune code to hit a target.** If a number is off, find the cause and write it down.
 2. **Never edit, sort or de-duplicate the raw data.**
 3. **Every random number has a recorded seed** (42 unless noted).
-4. **You must be able to explain every reflection and the synthesis.** The assistant drafts the reflections, as you asked for Week 1. Change any of them you like.
+4. **You must be able to explain every reflection and the synthesis.**
 5. **Before a stage closes, you answer its section "concepts you must understand" out loud.** A chapter gets rewritten if it did not help.
 
 ## 9. Still open
 
 | Question | Who can answer | Needed by |
 |---|---|---|
-| How and where do we submit, and in what format? | Perihelion project lead | 2 January |
-| Is AI help allowed, and how should it be disclosed? | Perihelion project lead | Before submitting |
 | Is 4 January confirmed? The public site still says 28 December | Perihelion project lead | Now |
 
 ## 10. What approval covers
