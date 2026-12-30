@@ -1,0 +1,116 @@
+"""Compare the distance model with the data: likelihood, best fit and exact grid.
+
+theta is the pair of unknowns (Om, M_script). L_chol is the Cholesky factor of
+the covariance matrix, computed once and reused in every evaluation.
+"""
+
+from dataclasses import dataclass
+
+import numpy as np
+from scipy.integrate import cumulative_trapezoid
+from scipy.linalg import solve_triangular
+from scipy.optimize import minimize
+
+import cosmology as cosmo
+
+OM_RANGE = (0.0, 1.0)
+M_RANGE = (23.0, 24.5)
+
+
+def cholesky_lower(cov):
+    """Lower-triangular L with L @ L.T equal to the covariance."""
+    # NumPy's version, because SciPy 1.18.1 left stray numbers above the diagonal here.
+    # Fails with LinAlgError if the matrix is not a valid (positive-definite) covariance.
+    return np.linalg.cholesky(0.5 * (cov + cov.T))
+
+
+def chi2_correlated(m_obs, m_model, L_chol):
+    """Chi-square with correlated errors: r^T C^-1 r, without inverting C."""
+    r = m_obs - m_model
+    whitened = solve_triangular(L_chol, r, lower=True, check_finite=False)
+    return float(np.dot(whitened, whitened))
+
+
+def log_prior_flat_lcdm(Om, M_script):
+    """Flat prior: 0 inside the allowed box, minus infinity outside."""
+    inside = OM_RANGE[0] <= Om <= OM_RANGE[1] and M_RANGE[0] <= M_script <= M_RANGE[1]
+    return 0.0 if inside else -np.inf
+
+
+def log_likelihood_flat_lcdm(Om, M_script, z_hd, z_hel, m_obs, L_chol):
+    """Gaussian log-likelihood, up to a constant that does not depend on theta."""
+    m_model = cosmo.m_model_flat_lcdm(z_hd, z_hel, Om, M_script)
+    return -0.5 * chi2_correlated(m_obs, m_model, L_chol)
+
+
+def log_posterior_flat_lcdm(theta, z_hd, z_hel, m_obs, L_chol):
+    """Log of prior times likelihood, for theta = (Om, M_script)."""
+    Om, M_script = theta
+    log_prior = log_prior_flat_lcdm(Om, M_script)
+    if not np.isfinite(log_prior):
+        return -np.inf  # the model is not defined for impossible values such as Om < 0
+    return log_prior + log_likelihood_flat_lcdm(Om, M_script, z_hd, z_hel, m_obs, L_chol)
+
+
+def best_fit(log_posterior, start):
+    """Find the peak of a log-posterior. Returns (theta, chi2 at the peak).
+
+    Chi-square is -2 times the log-posterior because the priors here are flat.
+    """
+    def objective(theta):
+        value = log_posterior(theta)
+        return -2.0 * value if np.isfinite(value) else 1e30
+
+    if objective(start) >= 1e29:
+        raise ValueError(f"The starting point {start} is outside the prior")
+    result = minimize(objective, start, method="Nelder-Mead",
+                      options={"xatol": 1e-6, "fatol": 1e-6})
+    if not result.success:
+        raise RuntimeError(f"The best-fit search failed: {result.message}")
+    return result.x, float(result.fun)
+
+
+@dataclass(frozen=True)
+class GridPosterior:
+    """Posterior on a grid. Rows of the 2D arrays follow Om, columns follow M_script."""
+
+    Om: np.ndarray
+    M: np.ndarray
+    chi2_min: float
+    delta_chi2: np.ndarray
+    P_2d: np.ndarray
+    P_Om: np.ndarray
+    P_M: np.ndarray
+
+
+def grid_posterior_flat_lcdm(z_hd, z_hel, m_obs, L_chol, Om_grid, M_grid):
+    """Evaluate the posterior at every grid point and marginalise it."""
+    chi2 = np.empty((len(Om_grid), len(M_grid)))
+    for i, Om in enumerate(Om_grid):
+        # M_script only adds a constant, so one distance calculation serves a whole row.
+        r_base = m_obs - cosmo.m_model_flat_lcdm(z_hd, z_hel, Om, M_script=0.0)
+        residuals = r_base[:, None] - M_grid[None, :]
+        whitened = solve_triangular(L_chol, residuals, lower=True, check_finite=False)
+        chi2[i] = np.sum(whitened ** 2, axis=0)
+
+    # exp(-chi2/2) is about 1e-305 here, almost too small for a computer to store,
+    # so subtract the minimum first. That only rescales the posterior.
+    delta_chi2 = chi2 - chi2.min()
+    P_2d = np.exp(-0.5 * delta_chi2)
+    dOm, dM = Om_grid[1] - Om_grid[0], M_grid[1] - M_grid[0]
+    P_2d /= P_2d.sum() * dOm * dM
+    return GridPosterior(
+        Om=Om_grid, M=M_grid, chi2_min=float(chi2.min()), delta_chi2=delta_chi2, P_2d=P_2d,
+        P_Om=P_2d.sum(axis=1) * dM,
+        P_M=P_2d.sum(axis=0) * dOm,
+    )
+
+
+def summarise(x, p):
+    """Mean, standard deviation and 16/50/84 percentiles of a 1D probability curve."""
+    weights = p / p.sum()
+    mean = float(np.sum(x * weights))
+    std = float(np.sqrt(np.sum((x - mean) ** 2 * weights)))
+    cdf = cumulative_trapezoid(p, x, initial=0.0)
+    percentiles = np.interp([0.1587, 0.50, 0.8413], cdf / cdf[-1], x)
+    return mean, std, percentiles
