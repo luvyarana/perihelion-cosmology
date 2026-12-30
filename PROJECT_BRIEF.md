@@ -6,7 +6,7 @@ This document is self-contained. It explains the whole project to someone (or an
 
 - **Programme:** Perihelion, a winter project initiative run by Equinox (Astronomy Club, IIT Guwahati) and APC (Astronomy & Particle Physics Club, IIT Patna). This is problem statement PS-03, Cosmology.
 - **Deadline:** 4 January 2027, as told by the participant. The public website still says 28 December.
-- **State on 30 December 2026:** **Weeks 1 and 2 are complete: checkmarks 1 to 10 pass.** The official data is downloaded and verified. `data_loader.py`, `cosmology.py` and `inference.py` pass all 39 tests. The notebooks `week1.ipynb` and `week2.ipynb`, their figures and `results/week2_grid_posterior.npz` are made. **Main result so far: Om = 0.332 ± 0.018** (flat ΛCDM, full covariance). The reflections were written by the assistant, at the participant's request for Week 1 and in the same way for Week 2. Weeks 3 and 4 have not started.
+- **State on 30 December 2026:** **Weeks 1 and 2 are complete: checkmarks 1 to 10 pass.** The official data is downloaded and verified. `data_loader.py`, `cosmology.py` and `inference.py` pass all 44 tests. The notebooks `week1.ipynb` and `week2.ipynb`, their figures and `results/week2_grid_posterior.npz` are made. **Main result so far: Om = 0.332 ± 0.018** (flat ΛCDM, full covariance). The reflections were written by the assistant, at the participant's request for Week 1 and in the same way for Week 2. Weeks 3 and 4 have not started.
 - **Who builds:** an AI coding assistant writes the code. The participant must understand it and be able to explain it.
 - **Source of the target numbers:** every "target" below comes from the organisers' documents. We have reproduced the Week 1 ones: 1,701 rows, 47 columns, 1,590 rows with zHD > 0.01, maximum redshift 2.26137, a largest difference of 1.4e-7 from the exact all-matter formula, 4.6e-6 mag from astropy, and about 0.06 ms per evaluation. We have also reproduced the Week 2 ones: chi2 = 1418.02 at the test point, a best fit of Om = 0.3316 with chi2 = 1402.92, a diagonal-only fit of Om = 0.3505, and Om = 0.332 ± 0.018 from the grid. The Week 3 and 4 targets are not reproduced yet.
 
@@ -89,7 +89,7 @@ Constants: c = 299792.458 km/s. Radiation is ignored. The universe is assumed sp
 
 ## 5. Tools
 
-Python 3.10+, Jupyter, and `numpy scipy pandas matplotlib astropy emcee corner`. This project uses Python 3.15.2. It runs on an ordinary laptop with no GPU. The organisers estimate under 10 minutes of total sampling time.
+Python 3.12 or newer, Jupyter, and `numpy scipy pandas matplotlib astropy emcee corner`. The organisers ask for 3.10+, but the exact NumPy and SciPy versions in `requirements.txt` need 3.12. This project uses Python 3.15.2. It runs on an ordinary laptop with no GPU. The organisers estimate under 10 minutes of total sampling time.
 
 Restrictions stated in the spec: the Metropolis–Hastings sampler must be hand-written. `emcee` is used afterwards as the standard tool.
 
@@ -118,7 +118,7 @@ Pass when:
 
 Build:
 
-- Load the covariance (`skiprows=1`), slice it, symmetrise with `0.5*(C + C.T)`, then `L_hf, _ = cho_factor(C_hf, lower=True)` **once**.
+- Load the covariance (`skiprows=1`), slice it, symmetrise with `0.5*(C + C.T)`, then factorise it **once** with `np.linalg.cholesky`. The organisers suggest SciPy's `cho_factor`. Both give the same lower triangle, but SciPy leaves stray numbers above the diagonal.
 - `chi2_correlated(m_obs, m_model, L_chol)` using `solve_triangular(..., lower=True, check_finite=False)`
 - `log_prior_flat_lcdm`, `log_likelihood_flat_lcdm`, `log_posterior_flat_lcdm(theta, z_hd, z_hel, m_obs, L_chol)`
 - Best fit with `scipy.optimize.minimize` (Nelder–Mead, start at [0.30, 23.81], xatol = fatol = 1e-6)

@@ -17,7 +17,7 @@ Physics, formulas, data rules and the common-bugs table are in [PROJECT_BRIEF.md
 | Sun 3 Jan | **Week 4:** free w and model comparison, then a clean re-run of everything | Checkmarks 16–20 | 3 h |
 | Mon 4 Jan | Submit. Fixes only, no new work | Submitted | 1 h |
 
-- **Your time** is for reading, running the notebook, asking questions and writing the reflections. It is an estimate.
+- **Your time** is for reading, running the notebook, asking questions and checking the reflections. It is an estimate.
 - **Build time** is the assistant's time for code, tests, runs and theory chapters: roughly 30–45 minutes per stage, also an estimate. The schedule is set by how fast you can understand each stage, not by how fast it can be coded.
 - **Scope:** all 20 organiser checkmarks come first. Extensions E1–E4 are out unless everything is done by the evening of 3 January.
 - **A stage starts only when the previous stage's checkmarks pass**, except for the parallel work listed in section 3.
