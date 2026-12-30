@@ -104,10 +104,10 @@ class BadDataIsRejected(unittest.TestCase):
                 with self.assertRaisesRegex(dl.DataValidationError, "has changed since download"):
                     dl.load_hubble_flow()
 
-    def test_sorted_catalogue(self):
-        # Sorted by redshift again, but rows that share a redshift come out the other way round.
-        resorted = self.df.iloc[::-1].sort_values("zHD", kind="stable")
-        with mock.patch.object(dl, "load_catalogue", return_value=resorted):
+    def test_two_rows_swapped(self):
+        order = np.arange(len(self.df))
+        order[[317, 318]] = [318, 317]  # two light curves of 2006cp, at the same redshift
+        with mock.patch.object(dl, "load_catalogue", return_value=self.df.iloc[order]):
             with self.assertRaisesRegex(dl.DataValidationError, "Row order changed"):
                 dl.load_hubble_flow()
 
