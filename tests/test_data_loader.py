@@ -95,9 +95,18 @@ class BadDataIsRejected(unittest.TestCase):
         with self.assertRaises(dl.DataValidationError):
             dl.validate_selection(self.cov, flow)
 
+    def test_changed_file(self):
+        with tempfile.TemporaryDirectory() as folder:
+            copy = Path(folder) / dl.CATALOGUE_PATH.name
+            original = dl.CATALOGUE_PATH.read_bytes()
+            copy.write_bytes(original[:-2] + b"9" + original[-1:])  # same size, one digit changed
+            with mock.patch.object(dl, "CATALOGUE_PATH", copy):
+                with self.assertRaisesRegex(dl.DataValidationError, "has changed since download"):
+                    dl.load_hubble_flow()
+
     def test_sorted_catalogue(self):
         with mock.patch.object(dl, "load_catalogue", return_value=self.df.sort_values("zHD")):
-            with self.assertRaises(dl.DataValidationError):
+            with self.assertRaisesRegex(dl.DataValidationError, "Row order changed"):
                 dl.load_hubble_flow()
 
     def test_lopsided_covariance(self):
