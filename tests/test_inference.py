@@ -79,6 +79,10 @@ class Week2(unittest.TestCase):
             for theta in [(-0.1, 23.81), (1.1, 23.81), (0.3, 22.9), (0.3, 24.6)]:
                 self.assertEqual(inf.log_posterior_flat_lcdm(theta, *self.data, self.L), -np.inf)
 
+    def test_prior_box_includes_its_corners(self):
+        self.assertEqual(inf.log_prior_flat_lcdm(0.0, 23.0), 0.0)
+        self.assertEqual(inf.log_prior_flat_lcdm(1.0, 24.5), 0.0)
+
     # Checkmark 8
     def test_full_covariance_best_fit(self):
         self.assertAlmostEqual(self.full[0], 0.3316, places=3)
@@ -92,6 +96,10 @@ class Week2(unittest.TestCase):
     def test_search_must_start_inside_the_prior(self):
         with self.assertRaises(ValueError):
             inf.best_fit(lambda t: inf.log_posterior_flat_lcdm(t, *self.data, self.L), [-0.2, 23.81])
+
+    def test_failed_search_is_reported(self):
+        with self.assertRaises(RuntimeError):
+            inf.best_fit(lambda theta: theta[0], [1.0])  # rises for ever, so there is no peak
 
     # Checkmark 9
     def test_grid_matches_the_best_fit(self):
@@ -107,6 +115,12 @@ class Week2(unittest.TestCase):
         mean, std, _ = inf.summarise(self.grid.M, self.grid.P_M)
         self.assertAlmostEqual(mean, 23.807, places=3)
         self.assertAlmostEqual(std, 0.007, places=3)
+
+    def test_grid_curves_are_normalised(self):
+        grid = self.grid
+        self.assertEqual(grid.delta_chi2.min(), 0.0)
+        self.assertAlmostEqual(grid.P_Om.sum() * (grid.Om[1] - grid.Om[0]), 1.0)
+        self.assertAlmostEqual(grid.P_M.sum() * (grid.M[1] - grid.M[0]), 1.0)
 
     def test_grid_is_wide_enough(self):
         P = self.grid.P_2d
