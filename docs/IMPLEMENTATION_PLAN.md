@@ -37,6 +37,7 @@ If Week 2 is not passing by the end of 1 January, 2 January goes to fixing it. W
 
 ```text
 perihelion_cosmology/
+  README.md                 how to set up and run everything
   PROJECT_BRIEF.md
   requirements.txt          exact package versions
   data/raw/                 the two official files, read-only, not in Git
@@ -52,6 +53,8 @@ perihelion_cosmology/
 ```
 
 **Why functions live in `.py` files:** the notebooks and the tests then use the same code. If the organisers want a single notebook, the four can be joined at the end.
+
+**To send a clean copy,** commit everything, then run `git archive -o ../perihelion_cosmology.zip HEAD` in the project folder. The zip leaves out `.venv/` and the data, and `README.md` explains how to get both.
 
 **Tests use Python's built-in `unittest`.** `pytest` is not on the approved package list, and this project does not need it.
 

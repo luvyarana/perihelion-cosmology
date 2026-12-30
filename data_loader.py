@@ -60,7 +60,7 @@ def verify_raw_files():
         recorded[name] = digest
     sizes = {}
     for path in (CATALOGUE_PATH, COVARIANCE_PATH):
-        _require(path.is_file(), f"Missing file: {path}")
+        _require(path.is_file(), f"Missing file: {path}. README.md says how to download it.")
         size = path.stat().st_size
         _require(size == EXPECTED_BYTES[path.name],
                  f"{path.name} has {size} bytes, expected {EXPECTED_BYTES[path.name]}")
