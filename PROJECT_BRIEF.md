@@ -53,7 +53,7 @@ Data rules:
 
 - We keep the released order, because the organisers' target numbers come from it.
 - We checked the effect once, outside the project code. With every row paired correctly, Om = 0.333 ± 0.018 instead of 0.332 ± 0.018, and the best chi2 is 1394.47 instead of 1402.92. The conclusion is the same.
-- The pairing rule: each error in `m_b_corr_err_DIAG`, squared, equals the statistical variance plus the total variance of its row in the covariance. This gives exactly one valid pairing.
+- The pairing rule: `m_b_corr_err_DIAG` squared equals the variance of its covariance row plus the square of a statistical error with four decimals. It holds for every row with a unique redshift, and it leaves exactly one valid pairing for the others.
 
 ## 4. Physics and formulas
 
