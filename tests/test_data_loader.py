@@ -121,7 +121,3 @@ class BadDataIsRejected(unittest.TestCase):
             path.write_text("3\n" + "1.0\n" * 8)
             with self.assertRaises(dl.DataValidationError):
                 dl.load_covariance(path)
-
-
-if __name__ == "__main__":
-    unittest.main()

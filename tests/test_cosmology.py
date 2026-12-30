@@ -67,7 +67,3 @@ class DistanceModel(unittest.TestCase):
             cosmo.m_model_flat_lcdm(self.z_hd, self.z_hel, 0.3, 23.81)
             times.append(time.perf_counter() - start)
         self.assertLess(np.median(times), 1e-3)
-
-
-if __name__ == "__main__":
-    unittest.main()

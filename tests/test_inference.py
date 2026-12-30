@@ -159,7 +159,3 @@ class Week2(unittest.TestCase):
             means.append(mean)
         self.assertAlmostEqual(hits / 1000, 0.683, delta=0.045)  # 3 standard errors
         self.assertAlmostEqual(np.mean(means), 0.30, delta=0.003)
-
-
-if __name__ == "__main__":
-    unittest.main()
