@@ -148,7 +148,7 @@ def validate_selection(cov, flow):
              f"{calibrators} calibrators above the cut, expected {N_CALIBRATORS_ABOVE_CUT}")
     # The two files describe the same supernovae, so their errors must rise and fall
     # together. This catches large reorderings, but not swaps between rows that share a
-    # redshift. The official files already disagree about 62 of those: see PROJECT_BRIEF.md.
+    # redshift. The official files already disagree about 62 such rows: see PROJECT_BRIEF.md.
     match = float(np.corrcoef(np.sqrt(np.diag(flow.cov)), flow.table["m_b_corr_err_DIAG"])[0, 1])
     _require(match > 0.98, f"Catalogue and covariance errors only correlate at {match:.3f}")
     return {

@@ -105,7 +105,9 @@ class BadDataIsRejected(unittest.TestCase):
                     dl.load_hubble_flow()
 
     def test_sorted_catalogue(self):
-        with mock.patch.object(dl, "load_catalogue", return_value=self.df.sort_values("zHD")):
+        # Sorted by redshift again, but rows that share a redshift come out the other way round.
+        resorted = self.df.iloc[::-1].sort_values("zHD", kind="stable")
+        with mock.patch.object(dl, "load_catalogue", return_value=resorted):
             with self.assertRaisesRegex(dl.DataValidationError, "Row order changed"):
                 dl.load_hubble_flow()
 
