@@ -134,12 +134,12 @@ def select_hubble_flow(df, cov):
     )
 
 
-def validate_selection(df, cov, flow):
+def validate_selection(cov, flow):
     """Check the cut kept the right rows, in order, matched to the covariance."""
     kept = np.flatnonzero(flow.mask)
     _require(flow.mask.size == N_ROWS and kept.size == N_SELECTED,
              f"Kept {kept.size} of {flow.mask.size} rows, expected {N_SELECTED} of {N_ROWS}")
-    _require(np.array_equal(flow.table.index, df.index[kept]), "Row order changed")
+    _require(np.array_equal(flow.table.index, kept), "Row order changed")
     _require(flow.cov.shape == (N_SELECTED, N_SELECTED), f"Cut covariance is {flow.cov.shape}")
     _require(np.array_equal(np.diag(flow.cov), np.diag(cov)[kept]),
              "Covariance rows do not match the kept rows")
@@ -147,7 +147,8 @@ def validate_selection(df, cov, flow):
     _require(calibrators == N_CALIBRATORS_ABOVE_CUT,
              f"{calibrators} calibrators above the cut, expected {N_CALIBRATORS_ABOVE_CUT}")
     # The two files describe the same supernovae, so their errors must rise and fall
-    # together. This falls sharply if the catalogue rows are ever reordered.
+    # together. This catches large reorderings, but not swaps between rows that share a
+    # redshift. The official files already disagree about 62 of those: see PROJECT_BRIEF.md.
     match = float(np.corrcoef(np.sqrt(np.diag(flow.cov)), flow.table["m_b_corr_err_DIAG"])[0, 1])
     _require(match > 0.98, f"Catalogue and covariance errors only correlate at {match:.3f}")
     return {
@@ -168,7 +169,7 @@ def load_hubble_flow():
     cov = load_covariance()
     report["covariance"] = validate_covariance(cov)
     flow = select_hubble_flow(df, cov)
-    report["selection zHD > 0.01"] = validate_selection(df, cov, flow)
+    report["selection zHD > 0.01"] = validate_selection(cov, flow)
     return flow, report
 
 

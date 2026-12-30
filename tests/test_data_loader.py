@@ -7,6 +7,7 @@ import tempfile
 import unittest
 from dataclasses import replace
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 
@@ -43,7 +44,7 @@ class OfficialData(unittest.TestCase):
         self.assertEqual(self.flow.mask.sum(), 1590)
         self.assertGreater(self.flow.z_hd.min(), 0.01)
         self.assertLessEqual(self.df["zHD"][~self.flow.mask].max(), 0.01)
-        dl.validate_selection(self.df, self.cov, self.flow)
+        dl.validate_selection(self.cov, self.flow)
 
     def test_original_row_order_is_kept(self):
         expected = [i for i, z in enumerate(self.df["zHD"]) if z > 0.01]
@@ -86,13 +87,18 @@ class BadDataIsRejected(unittest.TestCase):
         without = flow.mask & (self.df["IS_CALIBRATOR"] == 0).to_numpy()
         self.assertEqual(without.sum(), 1580)
         with self.assertRaises(dl.DataValidationError):
-            dl.validate_selection(self.df, self.cov, replace(flow, mask=without))
+            dl.validate_selection(self.cov, replace(flow, mask=without))
 
     def test_rows_reordered_against_the_covariance(self):
         shuffled = self.df.sort_values("m_b_corr").reset_index(drop=True)
         flow = dl.select_hubble_flow(shuffled, self.cov)
         with self.assertRaises(dl.DataValidationError):
-            dl.validate_selection(shuffled, self.cov, flow)
+            dl.validate_selection(self.cov, flow)
+
+    def test_sorted_catalogue(self):
+        with mock.patch.object(dl, "load_catalogue", return_value=self.df.sort_values("zHD")):
+            with self.assertRaises(dl.DataValidationError):
+                dl.load_hubble_flow()
 
     def test_lopsided_covariance(self):
         broken = self.cov.copy()
