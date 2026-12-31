@@ -54,7 +54,7 @@ The tests take a few seconds:
 .venv/bin/python -m unittest discover tests
 ```
 
-This opens the notebooks in your browser. Run each one from top to bottom, in order, starting with `week1.ipynb`. The first two take seconds. `week3.ipynb` and `week4.ipynb` take two to three minutes each, because they evaluate the model more than 200,000 times.
+This opens the notebooks in your browser. Run each one from top to bottom, in order, starting with `week1.ipynb`. The first two take seconds. `week3.ipynb` and `week4.ipynb` take about a minute each, because they evaluate the model more than 200,000 times.
 
 ```bash
 .venv/bin/python -m notebook notebooks
