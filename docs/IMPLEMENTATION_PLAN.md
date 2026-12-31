@@ -2,7 +2,7 @@
 
 **Project:** Measuring Dark Energy with Type Ia Supernovae (Perihelion PS-03)
 **Deadline:** 4 January 2027. **Plan written:** 30 December 2026.
-**Status:** approved. Weeks 1 to 3 are complete: checkmarks 1 to 15 pass and book chapters 1 to 30 are written. Week 4 has not started.
+**Status:** complete on 31 December 2026. All 20 checkmarks pass, and all 35 book chapters and the appendix are written. The four notebooks and all 62 tests were re-run from an empty copy.
 
 Physics, formulas, data rules and the common-bugs table are in [PROJECT_BRIEF.md](../PROJECT_BRIEF.md). This file covers the order of work, the checks and the time.
 
@@ -288,7 +288,7 @@ The sampler and its tests, `week3.ipynb`, tuning, burn-in, trace and corner figu
 1. Write `E_flat_wcdm`, returning NaN without warnings when E² is not positive.
 2. Write `dL_tilde_flat_wcdm` and `m_model_flat_wcdm`.
 3. Write the three-parameter prior, likelihood and posterior.
-4. Find the best fit from [0.30, −1.0, 23.81] with up to 2,000 iterations.
+4. Find the best fit from [0.30, −1.0, 23.81]. The organisers allow 2,000 iterations, and 96 were enough.
 5. Run emcee: 32 walkers, 1,000 burn-in steps, then 6,000 steps.
 6. Turn every sample into q0 and find the fraction with no acceleration.
 7. Compute Δchi2 and ΔBIC, and put the exact Bayes factor beside them.

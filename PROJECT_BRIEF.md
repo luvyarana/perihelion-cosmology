@@ -6,9 +6,9 @@ This document is self-contained. It explains the whole project to someone with n
 
 - **Programme:** Perihelion, a winter project initiative run by Equinox (Astronomy Club, IIT Guwahati) and APC (Astronomy & Particle Physics Club, IIT Patna). This is problem statement PS-03, Cosmology.
 - **Deadline:** 4 January 2027, as told by the participant. The public website still says 28 December.
-- **State on 31 December 2026:** **Weeks 1 to 3 are complete: checkmarks 1 to 15 pass.** The official data is downloaded and verified. `data_loader.py`, `cosmology.py` and `inference.py` pass all 51 tests. The notebooks `week1.ipynb`, `week2.ipynb` and `week3.ipynb`, their figures, `results/week2_grid_posterior.npz` and `results/week3_lcdm_chain.npz` are made. **Main result so far: Om = 0.332 ± 0.018** (flat ΛCDM, full covariance), from the exact grid, our own sampler and `emcee`. Week 4 has not started.
+- **State on 31 December 2026:** **all four weeks are complete, and checkmarks 1 to 20 pass.** The official data is downloaded and verified. `data_loader.py`, `cosmology.py` and `inference.py` pass all 62 tests. The four notebooks, their figures and the three files in `results/` are made. **Main results:** with constant dark energy, Om = 0.332 ± 0.018 (full covariance; exact grid, our own sampler and `emcee` agree). With w free, w = −0.90 (+0.14 / −0.16), and ΔBIC = +6.92 favours constant dark energy.
 - **Submission:** a link to one public GitHub repository.
-- **Source of the target numbers:** every "target" below comes from the organisers' documents. We have reproduced the Week 1 ones: 1,701 rows, 47 columns, 1,590 rows with zHD > 0.01, maximum redshift 2.26137, a largest difference of 1.4e-7 from the exact all-matter formula, 4.6e-6 mag from astropy, and about 0.06 ms per evaluation. We have also reproduced the Week 2 ones: chi2 = 1418.02 at the test point, a best fit of Om = 0.3316 with chi2 = 1402.92, a diagonal-only fit of Om = 0.3505, and Om = 0.332 ± 0.018 from the grid. We have also reproduced the Week 3 ones: 97%, 1.3% and 34% of jumps accepted for the three step sizes, a long run within 0.03 sigma of the grid, and an `emcee` run with 72% accepted, τ ≈ 30, about 4,300 independent samples and Om = 0.332 ± 0.018. The Week 4 targets are not reproduced yet.
+- **Source of the target numbers:** every "target" below comes from the organisers' documents. We have reproduced the Week 1 ones: 1,701 rows, 47 columns, 1,590 rows with zHD > 0.01, maximum redshift 2.26137, a largest difference of 1.4e-7 from the exact all-matter formula, 4.6e-6 mag from astropy, and about 0.06 ms per evaluation. We have also reproduced the Week 2 ones: chi2 = 1418.02 at the test point, a best fit of Om = 0.3316 with chi2 = 1402.92, a diagonal-only fit of Om = 0.3505, and Om = 0.332 ± 0.018 from the grid. We have also reproduced the Week 3 ones: 97%, 1.3% and 34% of jumps accepted for the three step sizes, a long run within 0.03 sigma of the grid, and an `emcee` run with 72% accepted, τ ≈ 30, about 4,300 independent samples and Om = 0.332 ± 0.018. We have also reproduced the Week 4 ones: a best fit of Om = 0.2884, w = −0.894 and chi2 = 1402.47, an `emcee` run with 59% accepted and τ between 59 and 82, w = −0.898 (+0.141 / −0.163), Δchi2 = −0.45 and ΔBIC = +6.92.
 
 ## 2. The problem in plain words
 
@@ -52,7 +52,7 @@ Data rules:
 **Known problem in the official files:** the catalogue and the covariance list some rows that share a redshift in different orders. This affects 62 of our 1,590 rows (80 of all 1,701). It was reported publicly on 17 December 2026 and is still open: [issue 17](https://github.com/PantheonPlusSH0ES/DataRelease/issues/17).
 
 - We keep the released order, because the organisers' target numbers come from it.
-- We checked the effect once, outside the project code. With every row paired correctly, Om = 0.333 ± 0.018 instead of 0.332 ± 0.018, and the best chi2 is 1394.47 instead of 1402.92. The conclusion is the same.
+- We checked the effect once, outside the project code. With every row paired correctly, Om = 0.333 ± 0.018 instead of 0.332 ± 0.018, and the best chi2 is 1394.47 instead of 1402.92. With w free, w is −0.87 instead of −0.90, a fifth of its error, and ΔBIC is +6.56 instead of +6.92. The conclusions are the same.
 - The pairing rule: `m_b_corr_err_DIAG` squared equals the variance of its covariance row plus the square of a statistical error with four decimals. It holds for every row with a unique redshift, and it leaves exactly one valid pairing for the others.
 
 ## 4. Physics and formulas
@@ -165,7 +165,7 @@ Build:
 
 - `E_flat_wcdm(z, Om, w)`, returning NaN without warnings when E² ≤ 0
 - `dL_tilde_flat_wcdm`, `m_model_flat_wcdm`, and prior, likelihood and posterior for `theta = (Om, w, M_script)`
-- 3D best fit starting at [0.30, −1.0, 23.81] with `maxiter=2000`
+- 3D best fit starting at [0.30, −1.0, 23.81]. The organisers suggest `maxiter=2000`, but the search needs only 96 steps, so SciPy's default limit is enough
 - `emcee`: 32 walkers, 1,000 burn-in, 6,000 production steps (4,000 is marginal)
 
 Pass when:

@@ -1,8 +1,21 @@
 # Measuring Dark Energy with Type Ia Supernovae
 
-Perihelion winter project PS-03 (Cosmology). It uses 1,590 supernova light curves from the public Pantheon+ catalogue to measure how much of the universe is matter and how much is dark energy.
+Perihelion winter project PS-03 (Cosmology). It uses 1,590 supernova light curves from the public Pantheon+ catalogue to answer two questions. How much of the universe is dark energy? And does dark energy stay constant while space grows?
 
-**Result so far:** in a flat universe, matter is 0.332 ± 0.018 of the total, so dark energy is about two thirds. An exact grid, our own Metropolis–Hastings sampler and `emcee` all give this value. The published value for matter is 0.334 ± 0.018 (Brout et al. 2022).
+## Results
+
+| Flat universe | This project | Published (Brout et al. 2022) |
+|---|---|---|
+| Matter fraction, if dark energy is constant | 0.332 ± 0.018 | 0.334 ± 0.018 |
+| The number *w*, if dark energy may change | −0.90 (+0.14 / −0.16) | −0.90 ± 0.14 |
+
+- **About two thirds of the universe is dark energy.** An exact grid, our own Metropolis–Hastings sampler and `emcee` all agree on this.
+- **The expansion is speeding up.** None of the 192,000 samples of the second model describes a universe without acceleration.
+- **Constant dark energy fits well.** The number *w* says how dark energy thins out as space grows, and −1 means that it does not. That value lies inside our 68% range. Letting *w* vary improves chi-square by only 0.45, so ΔBIC = +6.92 and a Bayes factor of 6 to 1 favour the simpler model. This does not prove that *w* is exactly −1.
+
+![Left: both models fit the supernovae. Middle: the matter fraction is four times less certain when w is free. Right: w = −1 lies inside the 68% range.](figures/week4_comparison.png)
+
+The full results table and a short summary are at the end of [`notebooks/week4.ipynb`](notebooks/week4.ipynb).
 
 ## Set up
 
@@ -41,7 +54,7 @@ The tests take a few seconds:
 .venv/bin/python -m unittest discover tests
 ```
 
-This opens the notebooks in your browser. Run each one from top to bottom, in order, starting with `week1.ipynb`. The first two take seconds. `week3.ipynb` takes a few minutes, because it evaluates the model 239,000 times.
+This opens the notebooks in your browser. Run each one from top to bottom, in order, starting with `week1.ipynb`. The first two take seconds. `week3.ipynb` and `week4.ipynb` take two to three minutes each, because they evaluate the model more than 200,000 times.
 
 ```bash
 .venv/bin/python -m notebook notebooks
