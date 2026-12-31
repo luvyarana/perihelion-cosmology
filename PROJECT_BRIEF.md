@@ -235,14 +235,7 @@ Also avoid naming a residual array `w` in Week 4, because `w` is the dark-energy
 
 The organisers' folder has no detailed instructions for these yet.
 
-## 11. Open questions
-
-1. **The participant's background** in Bayesian statistics and MCMC, which decides how much explanation is needed.
-2. **Scope:** core project only is assumed.
-
-Working assumptions: one notebook per stage (they can be joined into one), its own Python environment, fixed random seeds, and nothing published without the participant's approval.
-
-## 12. References
+## 11. References
 
 - Problem statement: https://equinox-iitg.github.io/Website/perihelion_ps/cosmology.pdf
 - Detailed modules (I–IV and handbook): https://drive.google.com/drive/folders/1fDZZ-AKJdGe4VHCJp_NFVUD5YyW6y1dX

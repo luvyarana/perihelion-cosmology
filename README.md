@@ -71,4 +71,3 @@ This opens the notebooks in your browser. Run each one from top to bottom, in or
 | `figures/`, `results/` | What the notebooks save |
 | `tests/` | Automatic checks of the three `.py` files |
 | `PROJECT_BRIEF.md` | The physics, the data rules and the target numbers |
-| `docs/IMPLEMENTATION_PLAN.md` | The order of work and the checks for each week |
