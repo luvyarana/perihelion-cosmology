@@ -160,6 +160,18 @@ class Week2(unittest.TestCase):
         self.assertAlmostEqual(hits / 1000, 0.683, delta=0.045)  # 3 standard errors
         self.assertAlmostEqual(np.mean(means), 0.30, delta=0.003)
 
+    # Checkmark 11
+    def test_step_size_decides_the_acceptance(self):
+        def log_post(theta):
+            return inf.log_posterior_flat_lcdm(theta, *self.data, self.L)
+
+        def accepted(step_scales):
+            return inf.run_metropolis_hastings(log_post, [0.30, 23.81], step_scales, 500)[1]
+
+        self.assertGreater(accepted([0.0005, 0.0002]), 0.85)
+        self.assertLess(accepted([0.15, 0.08]), 0.05)
+        self.assertTrue(0.25 < accepted([0.02, 0.0075]) < 0.45)
+
 
 class MetropolisHastings(unittest.TestCase):
     """The sampler on simple targets whose exact answers are known."""
