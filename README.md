@@ -1,6 +1,6 @@
 # Measuring Dark Energy with Type Ia Supernovae
 
-Perihelion winter project PS-03 (Cosmology). It uses 1,590 supernova light curves from the public Pantheon+ catalogue to answer two questions. How much of the universe is dark energy? And does dark energy stay constant while space grows?
+Perihelion winter project PS-03 (Cosmology). It uses 1,590 supernova light curves from the public Pantheon+ catalogue ([Scolnic et al. 2022](https://arxiv.org/abs/2112.03863)) to answer two questions. How much of the universe is dark energy? And does dark energy stay constant while space grows?
 
 ## Results
 

@@ -240,6 +240,7 @@ The organisers' folder has no detailed instructions for these yet.
 - Problem statement: https://equinox-iitg.github.io/Website/perihelion_ps/cosmology.pdf
 - Detailed modules (I–IV and handbook): https://drive.google.com/drive/folders/1fDZZ-AKJdGe4VHCJp_NFVUD5YyW6y1dX
 - Data: https://github.com/PantheonPlusSH0ES/DataRelease
+- Scolnic et al. 2022, the Pantheon+ data release: arXiv:2112.03863
 - Brout et al. 2022, Pantheon+ cosmological constraints: arXiv:2202.04077
 - Hogg 2000, distance measures in cosmology: arXiv:astro-ph/9905116
 - Hogg, Bovy & Lang 2010, fitting a model to data: arXiv:1008.4686
