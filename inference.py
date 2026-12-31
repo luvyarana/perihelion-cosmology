@@ -1,7 +1,8 @@
 """Compare the distance model with the data: likelihood, best fit, exact grid and MCMC.
 
-theta is the pair of unknowns (Om, M_script). L_chol is the Cholesky factor of
-the covariance matrix, computed once and reused in every evaluation.
+theta holds the unknowns: (Om, M_script) for LCDM and (Om, w, M_script) for wCDM.
+L_chol is the Cholesky factor of the covariance matrix, computed once and reused
+in every evaluation.
 """
 
 from dataclasses import dataclass
@@ -14,6 +15,7 @@ from scipy.optimize import minimize
 import cosmology as cosmo
 
 OM_RANGE = (0.0, 1.0)
+W_RANGE = (-3.0, 0.0)
 M_RANGE = (23.0, 24.5)
 
 
@@ -50,6 +52,29 @@ def log_posterior_flat_lcdm(theta, z_hd, z_hel, m_obs, L_chol):
     if not np.isfinite(log_prior):
         return -np.inf  # the model is not defined for impossible values such as Om < 0
     return log_prior + log_likelihood_flat_lcdm(Om, M_script, z_hd, z_hel, m_obs, L_chol)
+
+
+def log_prior_flat_wcdm(Om, w, M_script):
+    """The same box as for LCDM, with w between -3 and 0 as a third side."""
+    inside = W_RANGE[0] <= w <= W_RANGE[1]
+    return log_prior_flat_lcdm(Om, M_script) if inside else -np.inf
+
+
+def log_likelihood_flat_wcdm(Om, w, M_script, z_hd, z_hel, m_obs, L_chol):
+    """Gaussian log-likelihood for any constant w."""
+    m_model = cosmo.m_model_flat_wcdm(z_hd, z_hel, Om, w, M_script)
+    if not np.isfinite(m_model).all():
+        return -np.inf
+    return -0.5 * chi2_correlated(m_obs, m_model, L_chol)
+
+
+def log_posterior_flat_wcdm(theta, z_hd, z_hel, m_obs, L_chol):
+    """Log of prior times likelihood, for theta = (Om, w, M_script)."""
+    Om, w, M_script = theta
+    log_prior = log_prior_flat_wcdm(Om, w, M_script)
+    if not np.isfinite(log_prior):
+        return -np.inf
+    return log_prior + log_likelihood_flat_wcdm(Om, w, M_script, z_hd, z_hel, m_obs, L_chol)
 
 
 def best_fit(log_posterior, start):

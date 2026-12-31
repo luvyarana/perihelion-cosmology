@@ -173,6 +173,48 @@ class Week2(unittest.TestCase):
         self.assertTrue(0.25 < accepted([0.02, 0.0075]) < 0.45)
 
 
+class Week4(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        flow = dl.load_hubble_flow()[0]
+        cls.data = (flow.z_hd, flow.z_hel, flow.m_obs)
+        cls.L = inf.cholesky_lower(flow.cov)
+
+    def log_post(self, theta):
+        return inf.log_posterior_flat_wcdm(theta, *self.data, self.L)
+
+    # Checkmark 17
+    def test_wcdm_best_fit(self):
+        (Om, w, M_script), chi2 = inf.best_fit(self.log_post, [0.30, -1.0, 23.81])
+        self.assertAlmostEqual(Om, 0.2884, places=3)
+        self.assertAlmostEqual(w, -0.894, delta=0.003)
+        self.assertAlmostEqual(M_script, 23.811, places=3)
+        self.assertAlmostEqual(chi2, 1402.47, delta=0.01)
+        # Checkmark 19: wCDM contains LCDM, so it can only fit better, but barely does.
+        _, lcdm = inf.best_fit(
+            lambda t: inf.log_posterior_flat_lcdm(t, *self.data, self.L), [0.30, 23.81])
+        self.assertAlmostEqual(chi2 - lcdm, -0.45, delta=0.01)
+        self.assertAlmostEqual(chi2 - lcdm + np.log(1590), 6.92, delta=0.02)
+
+    def test_w_minus_one_gives_the_lcdm_posterior(self):
+        for Om, M_script in ((0.30, 23.81), (0.05, 23.7), (0.9, 24.4)):
+            self.assertAlmostEqual(
+                self.log_post((Om, -1.0, M_script)),
+                inf.log_posterior_flat_lcdm((Om, M_script), *self.data, self.L), places=8)
+
+    def test_wcdm_prior_box(self):
+        for theta in ((0.0, -3.0, 23.0), (1.0, 0.0, 24.5)):
+            self.assertEqual(inf.log_prior_flat_wcdm(*theta), 0.0)
+        good = (0.3, -1.0, 23.8)
+        for i, bad in ((0, -0.01), (0, 1.01), (1, -3.01), (1, 0.01), (2, 22.99), (2, 24.51)):
+            theta = [bad if j == i else value for j, value in enumerate(good)]
+            self.assertEqual(self.log_post(theta), -np.inf, theta)
+
+    def test_undefined_model_has_zero_probability(self):
+        value = inf.log_likelihood_flat_wcdm(-0.5, -1.0, 23.8, *self.data, self.L)
+        self.assertEqual(value, -np.inf)
+
+
 class MetropolisHastings(unittest.TestCase):
     """The sampler on simple targets whose exact answers are known."""
 
