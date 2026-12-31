@@ -2,7 +2,7 @@
 
 **Project:** Measuring Dark Energy with Type Ia Supernovae (Perihelion PS-03)
 **Deadline:** 4 January 2027. **Plan written:** 30 December 2026.
-**Status:** approved. Weeks 1 and 2 are complete: checkmarks 1 to 10 pass and book chapters 1 to 24 are written. Week 3 has not started.
+**Status:** approved. Weeks 1 to 3 are complete: checkmarks 1 to 15 pass and book chapters 1 to 30 are written. Week 4 has not started.
 
 Physics, formulas, data rules and the common-bugs table are in [PROJECT_BRIEF.md](../PROJECT_BRIEF.md). This file covers the order of work, the checks and the time.
 

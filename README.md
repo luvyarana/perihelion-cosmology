@@ -2,7 +2,7 @@
 
 Perihelion winter project PS-03 (Cosmology). It uses 1,590 supernova light curves from the public Pantheon+ catalogue to measure how much of the universe is matter and how much is dark energy.
 
-**Result so far:** in a flat universe, matter is 0.332 ± 0.018 of the total, so dark energy is about two thirds. The published value for matter is 0.334 ± 0.018 (Brout et al. 2022).
+**Result so far:** in a flat universe, matter is 0.332 ± 0.018 of the total, so dark energy is about two thirds. An exact grid, our own Metropolis–Hastings sampler and `emcee` all give this value. The published value for matter is 0.334 ± 0.018 (Brout et al. 2022).
 
 ## Set up
 
@@ -41,7 +41,7 @@ The tests take a few seconds:
 .venv/bin/python -m unittest discover tests
 ```
 
-This opens the notebooks in your browser. Run each one from top to bottom, starting with `week1.ipynb`:
+This opens the notebooks in your browser. Run each one from top to bottom, in order, starting with `week1.ipynb`. The first two take seconds. `week3.ipynb` takes a few minutes, because it evaluates the model 239,000 times.
 
 ```bash
 .venv/bin/python -m notebook notebooks
@@ -53,7 +53,7 @@ This opens the notebooks in your browser. Run each one from top to bottom, start
 |---|---|
 | `data_loader.py` | Reads and checks the data, then keeps the light curves with redshift above 0.01 |
 | `cosmology.py` | Predicts how bright a supernova should look |
-| `inference.py` | Compares the prediction with the data: chi-square, best fit and posterior |
+| `inference.py` | Compares the prediction with the data: chi-square, best fit, posterior and our MCMC sampler |
 | `notebooks/` | One notebook per week, with results and explanations |
 | `figures/`, `results/` | What the notebooks save |
 | `tests/` | Automatic checks of the three `.py` files |
