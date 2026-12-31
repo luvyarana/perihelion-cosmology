@@ -82,8 +82,8 @@ Each stage ends with a chapter that walks through the real code line by line and
 | Metropolis–Hastings code | All of Week 2 | It is first tested on a simple 2D bell curve with a known answer |
 | wCDM distance functions and their tests | Weeks 2 and 3 | They depend only on Week 1 |
 | Full-covariance fit, diagonal-only fit, posterior grid | Each other | They read the same fixed inputs and share no results |
-| Three step-size tuning runs | Each other | Separate chains, each in its own process with its own random generator |
-| Our Metropolis–Hastings production run | The emcee run | Independent samplers of the same posterior |
+| Three step-size tuning runs | Each other | Separate chains, each with its own random generator. Safe, but it saves no time (measured, see below) |
+| Our Metropolis–Hastings production run | The emcee run | Independent samplers of the same posterior. Safe, but it saves no time (measured, see below) |
 | Theory chapters on general ideas | The code of the same stage | Only the "code and output" chapter must wait for results |
 
 **What must stay in order**
@@ -98,6 +98,7 @@ Each stage ends with a chapter that walks through the real code line by line and
 - At most four heavy processes at once, each limited to one linear-algebra thread. Otherwise they compete for the same cores.
 - No multiprocessing pool inside emcee. One evaluation should take under 1–2 ms, while the Cholesky matrix is about 20 MB, so sending work between processes could cost more than it saves.
 - Speed checks run alone, never while other work is running.
+- **Measured in Week 3:** chains run side by side finish no sooner on this Mac. Every evaluation reads a 20 MB matrix from memory, so the chains slow each other down. The notebooks run them one after another.
 
 ## 4. Week 1: distances and the Hubble diagram
 
