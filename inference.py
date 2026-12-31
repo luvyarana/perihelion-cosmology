@@ -1,4 +1,4 @@
-"""Compare the distance model with the data: likelihood, best fit and exact grid.
+"""Compare the distance model with the data: likelihood, best fit, exact grid and MCMC.
 
 theta is the pair of unknowns (Om, M_script). L_chol is the Cholesky factor of
 the covariance matrix, computed once and reused in every evaluation.
@@ -114,3 +114,27 @@ def summarise(x, p):
     cdf = cumulative_trapezoid(p, x, initial=0.0)
     percentiles = np.interp([0.1587, 0.50, 0.8413], cdf / cdf[-1], x)
     return mean, std, percentiles
+
+
+def run_metropolis_hastings(log_post_fn, theta_init, step_scales, n_steps, seed=42):
+    """Sample a posterior with a random walk. Returns (chain, fraction of moves accepted).
+
+    The chain has one row per step and still includes the early steps before it settles.
+    """
+    rng = np.random.default_rng(seed)
+    theta = np.array(theta_init, dtype=float)
+    log_post = log_post_fn(theta)
+    if not np.isfinite(log_post):
+        raise ValueError(f"The starting point {theta_init} is outside the prior")
+
+    chain = np.empty((n_steps, theta.size))
+    n_accept = 0
+    for t in range(n_steps):
+        proposal = theta + rng.normal(0.0, step_scales, size=theta.size)
+        log_post_new = log_post_fn(proposal)
+        # Accept every better point, and a worse one with probability P_new / P_old.
+        if np.isfinite(log_post_new) and np.log(rng.random()) < log_post_new - log_post:
+            theta, log_post = proposal, log_post_new
+            n_accept += 1
+        chain[t] = theta  # after a rejection, the current point is counted again
+    return chain, n_accept / n_steps

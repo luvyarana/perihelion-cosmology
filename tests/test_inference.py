@@ -1,4 +1,4 @@
-"""Checks on the likelihood, the best fit and the grid posterior."""
+"""Checks on the likelihood, the best fit, the grid posterior and our MCMC sampler."""
 
 import time
 import unittest
@@ -159,3 +159,47 @@ class Week2(unittest.TestCase):
             means.append(mean)
         self.assertAlmostEqual(hits / 1000, 0.683, delta=0.045)  # 3 standard errors
         self.assertAlmostEqual(np.mean(means), 0.30, delta=0.003)
+
+
+class MetropolisHastings(unittest.TestCase):
+    """The sampler on simple targets whose exact answers are known."""
+
+    def test_tilted_bell_curve(self):
+        # The same shape as our posterior: unequal widths and a correlation of 0.84.
+        mean, width = np.array([0.33, 23.81]), np.array([0.018, 0.007])
+        inverse = np.linalg.inv(np.outer(width, width) * [[1.0, 0.84], [0.84, 1.0]])
+        chain, _ = inf.run_metropolis_hastings(
+            lambda t: -0.5 * (t - mean) @ inverse @ (t - mean), mean, [0.02, 0.0075], 50_000)
+        self.assertLess(np.abs((chain.mean(axis=0) - mean) / width).max(), 0.1)
+        self.assertLess(np.abs(chain.std(axis=0) / width - 1).max(), 0.06)
+        self.assertAlmostEqual(np.corrcoef(chain.T)[0, 1], 0.84, delta=0.03)
+
+    def test_exact_acceptance_rate(self):
+        # Theory for a bell curve of width 1 and steps of width s: (2/pi) arctan(2/s).
+        _, rate = inf.run_metropolis_hastings(lambda t: -0.5 * t @ t, [0.0], [2.0], 50_000)
+        self.assertAlmostEqual(rate, 0.5, delta=0.01)
+
+    def test_walls_of_the_prior(self):
+        # A flat box from 0 to 1 has mean 1/2 and standard deviation 1/sqrt(12).
+        chain, _ = inf.run_metropolis_hastings(
+            lambda t: 0.0 if 0 <= t[0] <= 1 else -np.inf, [0.1], [0.5], 50_000)
+        self.assertTrue(chain.min() >= 0 and chain.max() <= 1)
+        self.assertAlmostEqual(chain.mean(), 0.5, delta=0.01)
+        self.assertAlmostEqual(chain.std(), 12 ** -0.5, delta=0.005)
+
+    def test_rejected_steps_are_stored_as_repeats(self):
+        start = [0.5, -0.5]
+        chain, rate = inf.run_metropolis_hastings(lambda t: -0.5 * t @ t, start, [2.0, 2.0], 2000)
+        self.assertEqual(chain.shape, (2000, 2))
+        moved = (np.diff(chain, axis=0, prepend=[start]) != 0).any(axis=1)
+        self.assertEqual(moved.mean(), rate)
+
+    def test_same_seed_same_chain(self):
+        def run(seed):
+            return inf.run_metropolis_hastings(lambda t: -0.5 * t @ t, [0.0], [1.0], 100, seed)[0]
+        self.assertTrue(np.array_equal(run(1), run(1)))
+        self.assertFalse(np.array_equal(run(1), run(2)))
+
+    def test_walk_must_start_inside_the_prior(self):
+        with self.assertRaises(ValueError):
+            inf.run_metropolis_hastings(lambda t: -np.inf, [0.0], [1.0], 10)
