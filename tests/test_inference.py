@@ -215,6 +215,28 @@ class Week4(unittest.TestCase):
         self.assertEqual(value, -np.inf)
 
 
+class BinnedResiduals(unittest.TestCase):
+    def test_independent_errors(self):
+        # Errors of 1 and 2 give weights 0.8 and 0.2, and a combined error of sqrt(0.8).
+        z, r = np.array([0.1, 0.2, 0.9]), np.array([1.0, 2.0, 5.0])
+        z_mean, r_mean, error = inf.bin_residuals(z, r, np.diag([1.0, 4.0, 9.0]), [0.05, 0.5, 1.0])
+        np.testing.assert_allclose(z_mean, [0.12, 0.9])
+        np.testing.assert_allclose(r_mean, [1.2, 5.0])
+        np.testing.assert_allclose(error, [np.sqrt(0.8), 3.0])
+
+    def test_shared_errors_do_not_average_out(self):
+        # Two supernovae with exactly the same error are no better than one.
+        z, r = np.array([0.1, 0.2]), np.array([1.0, 3.0])
+        _, r_mean, error = inf.bin_residuals(z, r, np.ones((2, 2)), [0.05, 0.5])
+        self.assertAlmostEqual(r_mean[0], 2.0)
+        self.assertAlmostEqual(error[0], 1.0)
+
+    def test_empty_bins_are_left_out(self):
+        z = np.array([0.1, 0.9])
+        z_mean, _, _ = inf.bin_residuals(z, z, np.eye(2), [0.05, 0.3, 0.6, 1.0])
+        np.testing.assert_allclose(z_mean, [0.1, 0.9])
+
+
 class MetropolisHastings(unittest.TestCase):
     """The sampler on simple targets whose exact answers are known."""
 

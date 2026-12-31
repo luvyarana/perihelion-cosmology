@@ -141,6 +141,23 @@ def summarise(x, p):
     return mean, std, percentiles
 
 
+def bin_residuals(z, residuals, cov, edges):
+    """Average residuals in redshift bins. Returns arrays of (mean z, mean residual, error).
+
+    The errors include the correlations inside each bin. Empty bins are left out.
+    """
+    bin_number = np.digitize(z, edges)
+    rows = []
+    for b in range(1, len(edges)):  # np.digitize counts the bins from 1, not 0
+        inside = bin_number == b
+        if inside.any():
+            weights = 1.0 / np.diag(cov)[inside]
+            weights /= weights.sum()
+            variance = weights @ cov[np.ix_(inside, inside)] @ weights
+            rows.append((weights @ z[inside], weights @ residuals[inside], np.sqrt(variance)))
+    return np.array(rows).T
+
+
 def run_metropolis_hastings(log_post_fn, theta_init, step_scales, n_steps, seed=42):
     """Sample a posterior with a random walk. Returns (chain, fraction of moves accepted).
 
