@@ -2,9 +2,10 @@
 
 import time
 import unittest
+import warnings
 
 import numpy as np
-from astropy.cosmology import FlatLambdaCDM
+from astropy.cosmology import FlatLambdaCDM, FlatwCDM
 from scipy.integrate import quad
 
 import cosmology as cosmo
@@ -57,8 +58,11 @@ class DistanceModel(unittest.TestCase):
         self.assertAlmostEqual(gap[0], -0.598, places=3)
 
     def test_redshift_beyond_the_grid_is_refused(self):
+        z = np.array([0.5, 2.6])
         with self.assertRaises(ValueError):
-            cosmo.dL_tilde_flat_lcdm(np.array([0.5, 2.6]), np.array([0.5, 2.6]), 0.3)
+            cosmo.dL_tilde_flat_lcdm(z, z, 0.3)
+        with self.assertRaises(ValueError):
+            cosmo.dL_tilde_flat_wcdm(z, z, 0.3, -0.9)
 
     def test_one_evaluation_takes_under_a_millisecond(self):
         times = []
@@ -67,3 +71,32 @@ class DistanceModel(unittest.TestCase):
             cosmo.m_model_flat_lcdm(self.z_hd, self.z_hel, 0.3, 23.81)
             times.append(time.perf_counter() - start)
         self.assertLess(np.median(times), 1e-3)
+
+    # Checkmark 16
+    def test_w_minus_one_gives_lcdm_back(self):
+        ours = cosmo.m_model_flat_wcdm(self.z_hd, self.z_hel, 0.30, -1.0, 23.81)
+        lcdm = cosmo.m_model_flat_lcdm(self.z_hd, self.z_hel, 0.30, 23.81)
+        self.assertLess(np.abs(ours - lcdm).max(), 1e-13)
+
+    def test_w_zero_behaves_like_matter(self):
+        # Dark energy with w = 0 thins out exactly like matter, so Om stops mattering.
+        ours = cosmo.dL_tilde_flat_wcdm(self.z_hd, self.z_hel, 0.3, 0.0)
+        self.assertLess(np.abs(ours - matter_only_exact(self.z_hd, self.z_hel)).max(), 1e-5)
+
+    def test_impossible_universe_gives_nan_without_warnings(self):
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            rate = cosmo.E_flat_wcdm(np.array([0.0, 0.5, 2.0]), -0.5, -1.0)
+            distance = cosmo.dL_tilde_flat_wcdm(self.z_hd, self.z_hel, -0.5, -1.0)
+            magnitude = cosmo.m_model_flat_wcdm(self.z_hd, self.z_hel, -0.5, -1.0)
+        self.assertEqual(rate[0], 1.0)
+        self.assertTrue(np.isnan(rate[1:]).all())
+        self.assertEqual(distance.shape, self.z_hd.shape)
+        self.assertTrue(np.isnan(distance).all() and np.isnan(magnitude).all())
+
+    def test_wcdm_matches_astropy(self):
+        for Om, w in ((0.29, -0.9), (0.45, -1.4), (0.10, -0.4)):
+            ours = cosmo.m_model_flat_wcdm(self.z_hd, self.z_hd, Om, w, 0.0)
+            universe = FlatwCDM(H0=70.0, Om0=Om, w0=w)
+            theirs = universe.luminosity_distance(self.z_hd).value * 70.0 / cosmo.C_KM_S
+            self.assertLess(np.abs(ours - 5.0 * np.log10(theirs)).max(), 1e-4)
