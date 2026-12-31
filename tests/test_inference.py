@@ -210,6 +210,18 @@ class Week4(unittest.TestCase):
             theta = [bad if j == i else value for j, value in enumerate(good)]
             self.assertEqual(self.log_post(theta), -np.inf, theta)
 
+    def test_many_points_at_once_give_the_same_answers(self):
+        for log_prior, model, one_point, thetas in (
+                (inf.log_prior_flat_lcdm, cosmo.m_model_flat_lcdm, inf.log_posterior_flat_lcdm,
+                 [(0.30, 23.81), (-0.1, 23.81), (0.9, 24.4)]),
+                (inf.log_prior_flat_wcdm, cosmo.m_model_flat_wcdm, inf.log_posterior_flat_wcdm,
+                 [(0.30, -0.9, 23.81), (0.30, 0.1, 23.81), (0.05, -2.5, 23.5)])):
+            def many(points):
+                return inf.log_posterior_many(np.array(points), log_prior, model, *self.data, self.L)
+            np.testing.assert_allclose(
+                many(thetas), [one_point(t, *self.data, self.L) for t in thetas], rtol=1e-12)
+            self.assertEqual(many(thetas[1:2])[0], -np.inf)  # every point outside the prior
+
     def test_undefined_model_has_zero_probability(self):
         value = inf.log_likelihood_flat_wcdm(-0.5, -1.0, 23.8, *self.data, self.L)
         self.assertEqual(value, -np.inf)

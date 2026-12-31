@@ -77,6 +77,21 @@ def log_posterior_flat_wcdm(theta, z_hd, z_hel, m_obs, L_chol):
     return log_prior + log_likelihood_flat_wcdm(Om, w, M_script, z_hd, z_hel, m_obs, L_chol)
 
 
+def log_posterior_many(thetas, log_prior, model, z_hd, z_hel, m_obs, L_chol):
+    """Log-posterior of many points, one per row of thetas, for either model.
+
+    Gives the same numbers as the functions above, but several times faster,
+    because all points share one triangular solve.
+    """
+    log_post = np.array([log_prior(*theta) for theta in thetas])
+    inside = np.isfinite(log_post)
+    if inside.any():
+        r = np.column_stack([m_obs - model(z_hd, z_hel, *theta) for theta in thetas[inside]])
+        whitened = solve_triangular(L_chol, r, lower=True, check_finite=False)
+        log_post[inside] -= 0.5 * np.sum(whitened ** 2, axis=0)
+    return log_post
+
+
 def best_fit(log_posterior, start):
     """Find the peak of a log-posterior. Returns (theta, chi2 at the peak).
 
