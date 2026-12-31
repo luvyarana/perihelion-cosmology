@@ -162,6 +162,7 @@ def bin_residuals(z, residuals, cov, edges):
     The errors include the correlations inside each bin. Empty bins are left out.
     """
     bin_number = np.digitize(z, edges)
+    bin_number[z == edges[-1]] -= 1  # a point exactly on the last edge belongs to the last bin
     rows = []
     for b in range(1, len(edges)):  # np.digitize counts the bins from 1, not 0
         inside = bin_number == b

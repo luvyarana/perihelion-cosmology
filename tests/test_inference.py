@@ -243,6 +243,11 @@ class BinnedResiduals(unittest.TestCase):
         self.assertAlmostEqual(r_mean[0], 2.0)
         self.assertAlmostEqual(error[0], 1.0)
 
+    def test_point_on_the_last_edge_is_kept(self):
+        z = np.array([0.1, 0.9, 1.0, 1.1])  # the last point lies outside all bins
+        z_mean, _, _ = inf.bin_residuals(z, z, np.eye(4), [0.05, 0.5, 1.0])
+        np.testing.assert_allclose(z_mean, [0.1, 0.95])
+
     def test_empty_bins_are_left_out(self):
         z = np.array([0.1, 0.9])
         z_mean, _, _ = inf.bin_residuals(z, z, np.eye(2), [0.05, 0.3, 0.6, 1.0])
